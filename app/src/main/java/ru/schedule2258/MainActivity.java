@@ -9,13 +9,18 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.widget.Button;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 public class MainActivity extends Activity {
+
     private final int[] accents = {
-        Color.rgb(255,77,141), Color.rgb(70,145,255),
-        Color.rgb(68,190,125), Color.rgb(180,110,255),
-        Color.rgb(255,170,55), Color.WHITE
+        Color.rgb(255,77,141),
+        Color.rgb(70,145,255),
+        Color.rgb(68,190,125),
+        Color.rgb(180,110,255),
+        Color.rgb(255,170,55),
+        Color.WHITE
     };
 
     private final String[] names = {
@@ -34,20 +39,23 @@ public class MainActivity extends Activity {
 
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(24, 32, 24, 24);
+        page.setPadding(24, 24, 24, 24);
         page.setBackgroundColor(Color.rgb(18,18,18));
 
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(page);
+
         TextView title = new TextView(this);
-        title.setText("Расписание группы 2258");
+        title.setText("РАСПИСАНИЕ ГРУППЫ 2258");
         title.setTextColor(Color.WHITE);
-        title.setTextSize(26);
+        title.setTextSize(25);
+        title.setGravity(Gravity.CENTER);
         page.addView(title);
 
         TextView hint = new TextView(this);
-        hint.setText("Выбери цвет виджета:");
+        hint.setText("\nЦвет виджета:");
         hint.setTextColor(Color.LTGRAY);
-        hint.setTextSize(16);
-        hint.setPadding(0, 24, 0, 12);
+        hint.setTextSize(17);
         page.addView(hint);
 
         for (int i = 0; i < accents.length; i++) {
@@ -69,22 +77,47 @@ public class MainActivity extends Activity {
         }
 
         TextView schedule = new TextView(this);
-        schedule.setText(
-            "\nПОЛНОЕ РАСПИСАНИЕ\n\n" +
-            "Понедельник\n4. История — 221\n5. Математика — 308\n6. Биология — 101\n\n" +
-            "Вторник\n4. Литература — 305\n5. Физика — 221\n6. Химия — 307\n\n" +
-            "Среда\n4. Химия — 307\n5. ОБиЗР — 101\n6. Иностранный язык — 202\n\n" +
-            "Четверг\n4. Математика — 301\n5. Обществознание — 306\n\n" +
-            "Пятница\n1. Информатика — 212\n2. География — 104\n3. Русский язык — 305\n\n" +
-            "Суббота\n1. Литература — 221\n2. Физ-ра — спортзал\n3. История — 221\n4. Физика — 101\n5. Математика — 309\n\n" +
-            "Воскресенье — выходной"
-        );
         schedule.setTextColor(Color.WHITE);
-        schedule.setTextSize(16);
-        schedule.setPadding(0, 28, 0, 20);
-        page.addView(schedule);
+        schedule.setTextSize(17);
+        schedule.setPadding(0, 24, 0, 24);
 
-        setContentView(page);
+        schedule.setText(
+            "\nПОНЕДЕЛЬНИК\n" +
+            "4. История — каб. 221\n" +
+            "5. Математика — каб. 308\n" +
+            "6. Биология — каб. 101\n\n" +
+
+            "ВТОРНИК\n" +
+            "4. Литература — каб. 305\n" +
+            "5. Физика — каб. 221\n" +
+            "6. Химия — каб. 307\n\n" +
+
+            "СРЕДА\n" +
+            "4. Химия — каб. 307\n" +
+            "5. ОБиЗР — каб. 101\n" +
+            "6. Иностранный язык — каб. 202\n\n" +
+
+            "ЧЕТВЕРГ\n" +
+            "4. Математика — каб. 301\n" +
+            "5. Обществознание — каб. 306\n\n" +
+
+            "ПЯТНИЦА\n" +
+            "1. Информатика — каб. 212\n" +
+            "2. География — каб. 104\n" +
+            "3. Русский язык — каб. 305\n\n" +
+
+            "СУББОТА\n" +
+            "1. Литература — каб. 221\n" +
+            "2. Физ-ра — спортзал\n" +
+            "3. История — каб. 221\n" +
+            "4. Физика — каб. 101\n" +
+            "5. Математика — каб. 309\n\n" +
+
+            "ВОСКРЕСЕНЬЕ — ВЫХОДНОЙ"
+        );
+
+        page.addView(schedule);
+        setContentView(scroll);
     }
 
     private void updateWidgets() {
