@@ -26,6 +26,7 @@ public class MainActivity extends Activity {
 private SharedPreferences prefs;
 private LinearLayout root;
 private LinearLayout content;
+private LinearLayout bottomMenu;
 private int currentTab = 0;
 
 private final String[] widgetKeys = {
@@ -59,14 +60,16 @@ private final String[] appLabels = {
 };
 
 private final int[] appDefaults = {
-    Color.rgb(20,25,38), Color.rgb(34,42,58),
-    Color.rgb(245,247,250), Color.rgb(160,190,235),
-    Color.rgb(245,247,250), Color.rgb(150,205,235),
-    Color.rgb(180,195,215), Color.rgb(110,150,205)
+    Color.rgb(20,25,38),
+    Color.rgb(34,42,58),
+    Color.rgb(245,247,250),
+    Color.rgb(160,190,235),
+    Color.rgb(245,247,250),
+    Color.rgb(150,205,235),
+    Color.rgb(180,195,215),
+    Color.rgb(110,150,205)
 };
 
-// Полные палитры тем: фон, карточки, текст, дни,
-// предметы, время, кабинеты, акцент.
 private final int[][] themePalettes = {
     {
         Color.rgb(242,245,249),
@@ -110,6 +113,10 @@ private final int[][] themePalettes = {
     }
 };
 
+private final String[] themeNames = {
+    "Светлая", "Тёмная", "Синяя", "Фиолетовая"
+};
+
 private final String[] days = {
     "ПОНЕДЕЛЬНИК", "ВТОРНИК", "СРЕДА",
     "ЧЕТВЕРГ", "ПЯТНИЦА", "СУББОТА"
@@ -140,30 +147,29 @@ private int appColor(int index) {
     int color = prefs.getInt(appKeys[index], appDefaults[index]);
 
     if (index == 2) {
-        int background = prefs.getInt(appKeys[0], appDefaults[0]);
-        int card = prefs.getInt(appKeys[1], appDefaults[1]);
+        int bg = rawAppColor(0);
+        int card = rawAppColor(1);
 
-        if (contrastRatio(color, background) < 4.5
+        if (contrastRatio(color, bg) < 4.5
                 || contrastRatio(color, card) < 4.5) {
-            return bestTextColor(background, card);
+            return bestTextColor(bg, card);
         }
     }
 
-    if (index == 3) {
-        int background = prefs.getInt(appKeys[0], appDefaults[0]);
-        if (contrastRatio(color, background) < 4.5) {
-            return bestTextColor(background);
-        }
+    if (index == 3 && contrastRatio(color, rawAppColor(0)) < 4.5) {
+        return bestTextColor(rawAppColor(0));
     }
 
-    if (index >= 4 && index <= 6) {
-        int card = prefs.getInt(appKeys[1], appDefaults[1]);
-        if (contrastRatio(color, card) < 4.5) {
-            return bestTextColor(card);
-        }
+    if (index >= 4 && index <= 6
+            && contrastRatio(color, rawAppColor(1)) < 4.5) {
+        return bestTextColor(rawAppColor(1));
     }
 
     return color;
+}
+
+private int rawAppColor(int index) {
+    return prefs.getInt(appKeys[index], appDefaults[index]);
 }
 
 private int widgetColor(int index) {
@@ -175,9 +181,12 @@ private double luminance(int color) {
     double g = Color.green(color) / 255.0;
     double b = Color.blue(color) / 255.0;
 
-    r = r <= 0.04045 ? r / 12.92 : Math.pow((r + 0.055) / 1.055, 2.4);
-    g = g <= 0.04045 ? g / 12.92 : Math.pow((g + 0.055) / 1.055, 2.4);
-    b = b <= 0.04045 ? b / 12.92 : Math.pow((b + 0.055) / 1.055, 2.4);
+    r = r <= 0.04045 ? r / 12.92 :
+        Math.pow((r + 0.055) / 1.055, 2.4);
+    g = g <= 0.04045 ? g / 12.92 :
+        Math.pow((g + 0.055) / 1.055, 2.4);
+    b = b <= 0.04045 ? b / 12.92 :
+        Math.pow((b + 0.055) / 1.055, 2.4);
 
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
@@ -185,9 +194,8 @@ private double luminance(int color) {
 private double contrastRatio(int first, int second) {
     double a = luminance(first);
     double b = luminance(second);
-    double lighter = Math.max(a, b);
-    double darker = Math.min(a, b);
-    return (lighter + 0.05) / (darker + 0.05);
+    return (Math.max(a, b) + 0.05) /
+           (Math.min(a, b) + 0.05);
 }
 
 private int bestTextColor(int... backgrounds) {
@@ -197,19 +205,22 @@ private int bestTextColor(int... backgrounds) {
     double blackScore = 100;
     double whiteScore = 100;
 
-    for (int background : backgrounds) {
-        blackScore = Math.min(blackScore, contrastRatio(black, background));
-        whiteScore = Math.min(whiteScore, contrastRatio(white, background));
+    for (int bg : backgrounds) {
+        blackScore = Math.min(blackScore, contrastRatio(black, bg));
+        whiteScore = Math.min(whiteScore, contrastRatio(white, bg));
     }
 
     return blackScore >= whiteScore ? black : white;
 }
 
 private int dp(int value) {
-    return (int)(value * getResources().getDisplayMetrics().density + 0.5f);
+    return (int)(value *
+        getResources().getDisplayMetrics().density + 0.5f);
 }
 
-private GradientDrawable background(int color, int radius, int strokeColor) {
+private GradientDrawable background(
+    int color, int radius, int strokeColor
+) {
     GradientDrawable drawable = new GradientDrawable();
     drawable.setColor(color);
     drawable.setCornerRadius(dp(radius));
@@ -217,12 +228,18 @@ private GradientDrawable background(int color, int radius, int strokeColor) {
     return drawable;
 }
 
-private TextView text(String value, int size, int color, boolean bold) {
+private TextView text(
+    String value, int size, int color, boolean bold
+) {
     TextView view = new TextView(this);
     view.setText(value);
     view.setTextSize(size);
     view.setTextColor(color);
-    if (bold) view.setTypeface(null, Typeface.BOLD);
+
+    if (bold) {
+        view.setTypeface(null, Typeface.BOLD);
+    }
+
     return view;
 }
 
@@ -246,7 +263,10 @@ private void showMainLayout() {
         LinearLayout.LayoutParams.MATCH_PARENT, 0, 1
     ));
 
-    addBottomMenu();
+    bottomMenu = new LinearLayout(this);
+    root.addView(bottomMenu, new LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.MATCH_PARENT, dp(66)
+    ));
 
     setContentView(root);
     showTab(currentTab);
@@ -254,12 +274,17 @@ private void showMainLayout() {
 
 private void showTab(int tab) {
     currentTab = tab;
+
     root.setBackgroundColor(appColor(0));
     content.removeAllViews();
 
-    if (tab == 0) showHome();
-    else if (tab == 1) showSchedule();
-    else showSettings();
+    if (tab == 0) {
+        showHome();
+    } else if (tab == 1) {
+        showSchedule();
+    } else {
+        showSettings();
+    }
 
     updateBottomMenu();
 }
@@ -280,7 +305,9 @@ private void showHome() {
     number.setGravity(Gravity.CENTER);
     emblem.addView(number);
 
-    TextView subtitle = text("РАСПИСАНИЕ ГРУППЫ", 13, appColor(2), true);
+    TextView subtitle = text(
+        "РАСПИСАНИЕ ГРУППЫ", 13, appColor(2), true
+    );
     subtitle.setGravity(Gravity.CENTER);
     emblem.addView(subtitle);
 
@@ -312,7 +339,10 @@ private void showHome() {
     if (day >= 0 && day < 6) {
         addTodayLessons(content, day);
     } else {
-        addInfoCard(content, "Сегодня выходной", "Отдыхай и набирайся сил!");
+        addInfoCard(
+            content, "Сегодня выходной",
+            "Отдыхай и набирайся сил!"
+        );
     }
 
     Button scheduleButton = new Button(this);
@@ -337,7 +367,9 @@ private void addTodayLessons(LinearLayout parent, int day) {
     for (int lesson = 0; lesson < 6; lesson++) {
         String subject = ScheduleData.getSubject(day, lesson);
 
-        if (subject == null || subject.isEmpty()) continue;
+        if (subject == null || subject.isEmpty()) {
+            continue;
+        }
 
         if (!found) {
             TextView heading = text(
@@ -350,15 +382,20 @@ private void addTodayLessons(LinearLayout parent, int day) {
 
         String room = ScheduleData.getRoom(day, lesson);
 
-        addInfoCard(
+        addLessonCard(
             parent,
-            "Пара " + (lesson + 1) + " · " + subject,
-            times[day][lesson] + "   Каб. " + room
+            lesson + 1,
+            subject,
+            times[day][lesson],
+            room
         );
     }
 
     if (!found) {
-        addInfoCard(parent, "Занятий сегодня нет", "Можно отдохнуть!");
+        addInfoCard(
+            parent, "Занятий сегодня нет",
+            "Можно отдохнуть!"
+        );
     }
 }
 
@@ -401,43 +438,65 @@ private void addDayCard(LinearLayout parent, int day) {
 
     for (int lesson = 0; lesson < 6; lesson++) {
         String subject = ScheduleData.getSubject(day, lesson);
-        if (subject == null || subject.isEmpty()) continue;
+
+        if (subject == null || subject.isEmpty()) {
+            continue;
+        }
 
         count++;
 
         String room = ScheduleData.getRoom(day, lesson);
 
-        LinearLayout row = vertical();
-        row.setPadding(dp(10), dp(9), dp(10), dp(9));
-        row.setBackground(background(
-            appColor(1), 14, appColor(7)
-        ));
-
-        LinearLayout.LayoutParams rowParams =
-            new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            );
-        rowParams.bottomMargin = dp(7);
-        card.addView(row, rowParams);
-
-        TextView subjectView = text(
-            (lesson + 1) + ". " + subject,
-            15, appColor(4), true
+        addLessonCard(
+            card,
+            lesson + 1,
+            subject,
+            times[day][lesson],
+            room
         );
-        row.addView(subjectView);
-
-        TextView details = text(
-            times[day][lesson] + "     Каб. " + room,
-            13, appColor(5), false
-        );
-        details.setPadding(0, dp(4), 0, 0);
-        row.addView(details);
     }
 
     if (count == 0) {
         card.addView(text("Занятий нет", 14, appColor(2), false));
     }
+}
+
+private void addLessonCard(
+    LinearLayout parent,
+    int number,
+    String subject,
+    String time,
+    String room
+) {
+    LinearLayout row = vertical();
+    row.setPadding(dp(12), dp(10), dp(12), dp(10));
+    row.setBackground(background(appColor(0), 14, appColor(7)));
+
+    LinearLayout.LayoutParams params =
+        new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+    params.bottomMargin = dp(8);
+    parent.addView(row, params);
+
+    TextView subjectView = text(
+        number + ". " + subject,
+        16, appColor(4), true
+    );
+    row.addView(subjectView);
+
+    TextView timeView = text(
+        time, 14, appColor(5), false
+    );
+    timeView.setPadding(0, dp(5), 0, 0);
+    row.addView(timeView);
+
+    TextView roomView = text(
+        "Каб. " + room, 14, appColor(6), false
+    );
+    roomView.setPadding(0, dp(3), 0, 0);
+    row.addView(roomView);
 }
 
 private void addCard(LinearLayout parent, View view) {
@@ -450,7 +509,9 @@ private void addCard(LinearLayout parent, View view) {
     parent.addView(view, params);
 }
 
-private void addInfoCard(LinearLayout parent, String title, String detail) {
+private void addInfoCard(
+    LinearLayout parent, String title, String detail
+) {
     LinearLayout card = vertical();
     card.setPadding(dp(15), dp(15), dp(15), dp(15));
     card.setBackground(background(appColor(1), 20, appColor(7)));
@@ -458,53 +519,50 @@ private void addInfoCard(LinearLayout parent, String title, String detail) {
     TextView titleView = text(title, 17, appColor(2), true);
     card.addView(titleView);
 
-    TextView detailView = text(detail, 14, appColor(5), false);
+    TextView detailView = text(detail, 14, appColor(2), false);
     detailView.setPadding(0, dp(7), 0, 0);
     card.addView(detailView);
 
     addCard(parent, card);
 }
 
-private void addBottomMenu() {
-    LinearLayout menu = new LinearLayout(this);
-    menu.setOrientation(LinearLayout.HORIZONTAL);
-    menu.setGravity(Gravity.CENTER);
-    menu.setPadding(dp(5), dp(7), dp(5), dp(7));
-    menu.setBackground(background(
+private void updateBottomMenu() {
+    if (bottomMenu == null) {
+        return;
+    }
+
+    bottomMenu.removeAllViews();
+    bottomMenu.setOrientation(LinearLayout.HORIZONTAL);
+    bottomMenu.setGravity(Gravity.CENTER);
+    bottomMenu.setPadding(dp(5), dp(7), dp(5), dp(7));
+    bottomMenu.setBackground(background(
         appColor(1), 22, appColor(7)
     ));
 
-    String[] labels = {"⌂\nГлавная", "▦\nРасписание", "⚙\nНастройки"};
+    String[] labels = {
+        "⌂\nГлавная",
+        "▦\nРасписание",
+        "⚙\nНастройки"
+    };
 
     for (int i = 0; i < 3; i++) {
         final int tab = i;
 
         TextView button = text(
-            labels[i], 14,
+            labels[i],
+            14,
             currentTab == i ? appColor(7) : appColor(2),
             true
         );
+
         button.setGravity(Gravity.CENTER);
         button.setPadding(0, dp(7), 0, dp(7));
         button.setOnClickListener(v -> showTab(tab));
 
-        menu.addView(button, new LinearLayout.LayoutParams(
+        bottomMenu.addView(button, new LinearLayout.LayoutParams(
             0, dp(58), 1
         ));
     }
-
-    root.addView(menu, new LinearLayout.LayoutParams(
-        LinearLayout.LayoutParams.MATCH_PARENT, dp(66)
-    ));
-}
-
-private void updateBottomMenu() {
-    if (root == null) return;
-
-    if (root.getChildCount() > 1) {
-        root.removeViewAt(1);
-    }
-    addBottomMenu();
 }
 
 private void showSettings() {
@@ -517,14 +575,14 @@ private void showSettings() {
 
     addHeading(content, "ОФОРМЛЕНИЕ");
 
-    String[] themes = {"Светлая", "Тёмная", "Синяя", "Фиолетовая"};
-
-    for (int i = 0; i < themes.length; i++) {
+    for (int i = 0; i < themeNames.length; i++) {
         final int index = i;
 
         Button themeButton = new Button(this);
-        themeButton.setText(themes[i]);
-        themeButton.setTextColor(bestTextColor(themePalettes[i][0]));
+        themeButton.setText(themeNames[i]);
+        themeButton.setTextColor(
+            bestTextColor(themePalettes[i][0])
+        );
         themeButton.setBackgroundTintList(
             ColorStateList.valueOf(themePalettes[i][0])
         );
@@ -533,7 +591,9 @@ private void showSettings() {
             SharedPreferences.Editor editor = prefs.edit();
 
             for (int j = 0; j < appKeys.length; j++) {
-                editor.putInt(appKeys[j], themePalettes[index][j]);
+                editor.putInt(
+                    appKeys[j], themePalettes[index][j]
+                );
             }
 
             editor.apply();
@@ -546,13 +606,18 @@ private void showSettings() {
     addHeading(content, "ЦВЕТА ПРИЛОЖЕНИЯ");
 
     for (int i = 0; i < appKeys.length; i++) {
-        addColorButton(content, appLabels[i], appKeys[i], appColor(i));
+        addColorButton(
+            content, appLabels[i], appKeys[i], appColor(i)
+        );
     }
 
     addHeading(content, "ЦВЕТА ВИДЖЕТА");
 
     for (int i = 0; i < widgetKeys.length; i++) {
-        addColorButton(content, widgetLabels[i], widgetKeys[i], widgetColor(i));
+        addColorButton(
+            content, widgetLabels[i], widgetKeys[i],
+            widgetColor(i)
+        );
     }
 
     addHeading(content, "ДОПОЛНИТЕЛЬНО");
@@ -560,8 +625,11 @@ private void showSettings() {
     Button about = new Button(this);
     about.setText("О ПРИЛОЖЕНИИ");
     about.setTextColor(bestTextColor(appColor(1)));
-    about.setBackgroundTintList(ColorStateList.valueOf(appColor(1)));
+    about.setBackgroundTintList(
+        ColorStateList.valueOf(appColor(1))
+    );
     about.setOnClickListener(v -> showAbout());
+
     content.addView(about, fullWidthParams());
 }
 
@@ -587,12 +655,19 @@ private void addColorButton(
     Button button = new Button(this);
     button.setText(label + " — выбрать цвет");
     button.setTextColor(bestTextColor(color));
-    button.setBackgroundTintList(ColorStateList.valueOf(color));
-    button.setOnClickListener(v -> showColorDialog(label, key, color));
+    button.setBackgroundTintList(
+        ColorStateList.valueOf(color)
+    );
+    button.setOnClickListener(
+        v -> showColorDialog(label, key, color)
+    );
+
     parent.addView(button, fullWidthParams());
 }
 
-private void showColorDialog(String title, String key, int currentColor) {
+private void showColorDialog(
+    String title, String key, int currentColor
+) {
     String[] names = {
         "Белый", "Чёрный", "Светло-серый", "Серый",
         "Тёмно-серый", "Мягкий красный", "Пудровый",
@@ -621,6 +696,7 @@ private void showColorDialog(String title, String key, int currentColor) {
     };
 
     int selected = -1;
+
     for (int i = 0; i < values.length; i++) {
         if (values[i] == currentColor) {
             selected = i;
@@ -634,16 +710,11 @@ private void showColorDialog(String title, String key, int currentColor) {
             prefs.edit().putInt(key, values[which]).apply();
             dialog.dismiss();
 
-            boolean isWidgetColor = false;
             for (String widgetKey : widgetKeys) {
                 if (widgetKey.equals(key)) {
-                    isWidgetColor = true;
+                    updateWidgets();
                     break;
                 }
-            }
-
-            if (isWidgetColor) {
-                updateWidgets();
             }
 
             showTab(2);
@@ -653,7 +724,9 @@ private void showColorDialog(String title, String key, int currentColor) {
 }
 
 private void updateWidgets() {
-    AppWidgetManager manager = AppWidgetManager.getInstance(this);
+    AppWidgetManager manager =
+        AppWidgetManager.getInstance(this);
+
     int[] ids = manager.getAppWidgetIds(
         new ComponentName(this, ScheduleWidget.class)
     );
@@ -669,20 +742,4 @@ private void showAbout() {
         .setMessage(
             "Расписание группы 2258\n\n" +
             "Автоматическое чередование недель А и Б.\n" +
-            "Уведомления о начале занятий.\n" +
-            "Виджет расписания."
-        )
-        .setPositiveButton("Закрыть", null)
-        .show();
-}
-
-@Override
-public void onBackPressed() {
-    if (currentTab != 0) {
-        showTab(0);
-    } else {
-        super.onBackPressed();
-    }
-}
-
-        }
+            "Уведомления о нача
