@@ -65,8 +65,8 @@ android:background="@drawable/widget_background">
 
     <FrameLayout
         android:id="@+id/widgetProgressContainer"
-        android:layout_width="78dp"
-        android:layout_height="78dp"
+        android:layout_width="110dp"
+android:layout_height="110dp"
         android:visibility="gone">
 
         <ImageView
