@@ -125,8 +125,10 @@ static void updateOne(Context c, AppWidgetManager manager, int id) {
     v.setTextColor(R.id.widgetSubject, prefs.getInt("subjectColor", Color.WHITE));
     v.setTextColor(R.id.widgetTime, prefs.getInt("timeColor", Color.rgb(68,190,125)));
     v.setTextColor(R.id.widgetRoom, prefs.getInt("roomColor", Color.rgb(70,145,255)));
-    v.setTextColor(R.id.widgetCountdown, prefs.getInt("extraColor", Color.LTGRAY));
-    v.setTextColor(R.id.widgetNext, prefs.getInt("extraColor", Color.LTGRAY));
+    v.setTextColor(R.id.widgetCountdown,
+    prefs.getInt("countdownColor", prefs.getInt("extraColor", Color.LTGRAY)));
+    v.setTextColor(R.id.widgetNext,
+    prefs.getInt("nextColor", prefs.getInt("extraColor", Color.LTGRAY)));
 
     if (day == 6) {
         v.setTextViewText(R.id.widgetSubject, "Сегодня выходной");
