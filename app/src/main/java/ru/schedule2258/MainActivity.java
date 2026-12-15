@@ -10,7 +10,6 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
@@ -18,8 +17,9 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
-import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 public class MainActivity extends Activity {
 
@@ -27,7 +27,6 @@ private SharedPreferences prefs;
 private LinearLayout root;
 private LinearLayout content;
 private int currentTab = 0;
-private boolean settingsOpen = false;
 
 private final String[] widgetKeys = {
     "titleColor", "dayColor", "subjectColor",
@@ -60,10 +59,55 @@ private final String[] appLabels = {
 };
 
 private final int[] appDefaults = {
-    Color.rgb(7,9,25), Color.rgb(18,23,55),
-    Color.WHITE, Color.rgb(130,100,255),
-    Color.rgb(220,225,255), Color.rgb(80,190,255),
-    Color.rgb(100,190,255), Color.rgb(130,65,255)
+    Color.rgb(20,25,38), Color.rgb(34,42,58),
+    Color.rgb(245,247,250), Color.rgb(160,190,235),
+    Color.rgb(245,247,250), Color.rgb(150,205,235),
+    Color.rgb(180,195,215), Color.rgb(110,150,205)
+};
+
+// Полные палитры тем: фон, карточки, текст, дни,
+// предметы, время, кабинеты, акцент.
+private final int[][] themePalettes = {
+    {
+        Color.rgb(242,245,249),
+        Color.rgb(255,255,255),
+        Color.rgb(35,45,60),
+        Color.rgb(65,100,145),
+        Color.rgb(45,55,70),
+        Color.rgb(65,110,155),
+        Color.rgb(90,105,125),
+        Color.rgb(85,125,175)
+    },
+    {
+        Color.rgb(20,25,38),
+        Color.rgb(34,42,58),
+        Color.rgb(245,247,250),
+        Color.rgb(160,190,235),
+        Color.rgb(245,247,250),
+        Color.rgb(150,205,235),
+        Color.rgb(180,195,215),
+        Color.rgb(110,150,205)
+    },
+    {
+        Color.rgb(225,235,247),
+        Color.rgb(244,248,253),
+        Color.rgb(30,48,70),
+        Color.rgb(55,95,145),
+        Color.rgb(35,55,80),
+        Color.rgb(55,105,155),
+        Color.rgb(80,105,130),
+        Color.rgb(75,120,175)
+    },
+    {
+        Color.rgb(240,235,247),
+        Color.rgb(251,248,253),
+        Color.rgb(55,43,70),
+        Color.rgb(110,80,145),
+        Color.rgb(65,50,80),
+        Color.rgb(115,85,155),
+        Color.rgb(105,90,120),
+        Color.rgb(125,95,165)
+    }
 };
 
 private final String[] days = {
@@ -93,11 +137,72 @@ public void onCreate(Bundle state) {
 }
 
 private int appColor(int index) {
-    return prefs.getInt(appKeys[index], appDefaults[index]);
+    int color = prefs.getInt(appKeys[index], appDefaults[index]);
+
+    if (index == 2) {
+        int background = prefs.getInt(appKeys[0], appDefaults[0]);
+        int card = prefs.getInt(appKeys[1], appDefaults[1]);
+
+        if (contrastRatio(color, background) < 4.5
+                || contrastRatio(color, card) < 4.5) {
+            return bestTextColor(background, card);
+        }
+    }
+
+    if (index == 3) {
+        int background = prefs.getInt(appKeys[0], appDefaults[0]);
+        if (contrastRatio(color, background) < 4.5) {
+            return bestTextColor(background);
+        }
+    }
+
+    if (index >= 4 && index <= 6) {
+        int card = prefs.getInt(appKeys[1], appDefaults[1]);
+        if (contrastRatio(color, card) < 4.5) {
+            return bestTextColor(card);
+        }
+    }
+
+    return color;
 }
 
 private int widgetColor(int index) {
     return prefs.getInt(widgetKeys[index], widgetDefaults[index]);
+}
+
+private double luminance(int color) {
+    double r = Color.red(color) / 255.0;
+    double g = Color.green(color) / 255.0;
+    double b = Color.blue(color) / 255.0;
+
+    r = r <= 0.04045 ? r / 12.92 : Math.pow((r + 0.055) / 1.055, 2.4);
+    g = g <= 0.04045 ? g / 12.92 : Math.pow((g + 0.055) / 1.055, 2.4);
+    b = b <= 0.04045 ? b / 12.92 : Math.pow((b + 0.055) / 1.055, 2.4);
+
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+private double contrastRatio(int first, int second) {
+    double a = luminance(first);
+    double b = luminance(second);
+    double lighter = Math.max(a, b);
+    double darker = Math.min(a, b);
+    return (lighter + 0.05) / (darker + 0.05);
+}
+
+private int bestTextColor(int... backgrounds) {
+    int black = Color.rgb(20,22,26);
+    int white = Color.WHITE;
+
+    double blackScore = 100;
+    double whiteScore = 100;
+
+    for (int background : backgrounds) {
+        blackScore = Math.min(blackScore, contrastRatio(black, background));
+        whiteScore = Math.min(whiteScore, contrastRatio(white, background));
+    }
+
+    return blackScore >= whiteScore ? black : white;
 }
 
 private int dp(int value) {
@@ -128,8 +233,6 @@ private LinearLayout vertical() {
 }
 
 private void showMainLayout() {
-    settingsOpen = false;
-
     root = vertical();
     root.setBackgroundColor(appColor(0));
 
@@ -151,7 +254,7 @@ private void showMainLayout() {
 
 private void showTab(int tab) {
     currentTab = tab;
-    settingsOpen = tab == 2;
+    root.setBackgroundColor(appColor(0));
     content.removeAllViews();
 
     if (tab == 0) showHome();
@@ -169,7 +272,7 @@ private void showHome() {
     emblem.setPadding(dp(16), dp(25), dp(16), dp(25));
     emblem.setBackground(background(appColor(1), 26, appColor(7)));
 
-    TextView icon = text("🎓", 48, Color.WHITE, true);
+    TextView icon = text("🎓", 48, appColor(2), true);
     icon.setGravity(Gravity.CENTER);
     emblem.addView(icon);
 
@@ -199,7 +302,9 @@ private void showHome() {
     int day = today.getDayOfWeek().getValue() - 1;
 
     TextView date = text(
-        today.format(java.time.format.DateTimeFormatter.ofPattern("EEEE, d MMMM")),
+        today.format(DateTimeFormatter.ofPattern(
+            "EEEE, d MMMM", new Locale("ru")
+        )),
         16, appColor(2), false
     );
     content.addView(date);
@@ -212,7 +317,7 @@ private void showHome() {
 
     Button scheduleButton = new Button(this);
     scheduleButton.setText("РАСПИСАНИЕ НА НЕДЕЛЮ  →");
-    scheduleButton.setTextColor(Color.WHITE);
+    scheduleButton.setTextColor(bestTextColor(appColor(7)));
     scheduleButton.setBackgroundTintList(
         ColorStateList.valueOf(appColor(7))
     );
@@ -305,7 +410,7 @@ private void addDayCard(LinearLayout parent, int day) {
         LinearLayout row = vertical();
         row.setPadding(dp(10), dp(9), dp(10), dp(9));
         row.setBackground(background(
-            Color.rgb(12,16,42), 14, Color.rgb(40,50,100)
+            appColor(1), 14, appColor(7)
         ));
 
         LinearLayout.LayoutParams rowParams =
@@ -366,7 +471,7 @@ private void addBottomMenu() {
     menu.setGravity(Gravity.CENTER);
     menu.setPadding(dp(5), dp(7), dp(5), dp(7));
     menu.setBackground(background(
-        Color.rgb(12,14,35), 22, appColor(7)
+        appColor(1), 22, appColor(7)
     ));
 
     String[] labels = {"⌂\nГлавная", "▦\nРасписание", "⚙\nНастройки"};
@@ -413,21 +518,28 @@ private void showSettings() {
     addHeading(content, "ОФОРМЛЕНИЕ");
 
     String[] themes = {"Светлая", "Тёмная", "Синяя", "Фиолетовая"};
-    int[] themeColors = {
-        Color.rgb(235,240,255),
-        Color.rgb(7,9,25),
-        Color.rgb(5,20,55),
-        Color.rgb(25,8,50)
-    };
 
     for (int i = 0; i < themes.length; i++) {
         final int index = i;
+
         Button themeButton = new Button(this);
         themeButton.setText(themes[i]);
+        themeButton.setTextColor(bestTextColor(themePalettes[i][0]));
+        themeButton.setBackgroundTintList(
+            ColorStateList.valueOf(themePalettes[i][0])
+        );
+
         themeButton.setOnClickListener(v -> {
-            prefs.edit().putInt("appBackground", themeColors[index]).apply();
+            SharedPreferences.Editor editor = prefs.edit();
+
+            for (int j = 0; j < appKeys.length; j++) {
+                editor.putInt(appKeys[j], themePalettes[index][j]);
+            }
+
+            editor.apply();
             showTab(2);
         });
+
         content.addView(themeButton, fullWidthParams());
     }
 
@@ -447,6 +559,8 @@ private void showSettings() {
 
     Button about = new Button(this);
     about.setText("О ПРИЛОЖЕНИИ");
+    about.setTextColor(bestTextColor(appColor(1)));
+    about.setBackgroundTintList(ColorStateList.valueOf(appColor(1)));
     about.setOnClickListener(v -> showAbout());
     content.addView(about, fullWidthParams());
 }
@@ -472,7 +586,7 @@ private void addColorButton(
 ) {
     Button button = new Button(this);
     button.setText(label + " — выбрать цвет");
-    button.setTextColor(Color.WHITE);
+    button.setTextColor(bestTextColor(color));
     button.setBackgroundTintList(ColorStateList.valueOf(color));
     button.setOnClickListener(v -> showColorDialog(label, key, color));
     parent.addView(button, fullWidthParams());
@@ -480,16 +594,30 @@ private void addColorButton(
 
 private void showColorDialog(String title, String key, int currentColor) {
     String[] names = {
-        "Белый","Чёрный","Красный","Розовый",
-        "Синий","Голубой","Зелёный","Жёлтый",
-        "Оранжевый","Фиолетовый","Серый","Тёмно-серый"
+        "Белый", "Чёрный", "Светло-серый", "Серый",
+        "Тёмно-серый", "Мягкий красный", "Пудровый",
+        "Нежно-розовый", "Голубой", "Светло-синий",
+        "Мягкий зелёный", "Оливковый", "Персиковый",
+        "Лавандовый", "Сиреневый", "Тёмно-синий"
     };
 
     int[] values = {
-        Color.WHITE, Color.BLACK, Color.RED,
-        Color.rgb(255,77,141), Color.BLUE, Color.CYAN,
-        Color.GREEN, Color.YELLOW, Color.rgb(255,170,55),
-        Color.rgb(180,110,255), Color.GRAY, Color.rgb(35,35,39)
+        Color.WHITE,
+        Color.rgb(25,27,30),
+        Color.rgb(225,230,235),
+        Color.rgb(145,155,165),
+        Color.rgb(65,72,80),
+        Color.rgb(190,95,95),
+        Color.rgb(225,165,165),
+        Color.rgb(235,195,205),
+        Color.rgb(125,175,210),
+        Color.rgb(95,140,190),
+        Color.rgb(115,160,130),
+        Color.rgb(155,155,105),
+        Color.rgb(220,165,130),
+        Color.rgb(165,145,195),
+        Color.rgb(135,110,165),
+        Color.rgb(45,65,100)
     };
 
     int selected = -1;
@@ -505,7 +633,19 @@ private void showColorDialog(String title, String key, int currentColor) {
         .setSingleChoiceItems(names, selected, (dialog, which) -> {
             prefs.edit().putInt(key, values[which]).apply();
             dialog.dismiss();
-            updateWidgets();
+
+            boolean isWidgetColor = false;
+            for (String widgetKey : widgetKeys) {
+                if (widgetKey.equals(key)) {
+                    isWidgetColor = true;
+                    break;
+                }
+            }
+
+            if (isWidgetColor) {
+                updateWidgets();
+            }
+
             showTab(2);
         })
         .setNegativeButton("Отмена", null)
@@ -545,4 +685,4 @@ public void onBackPressed() {
     }
 }
 
-}
+        }
