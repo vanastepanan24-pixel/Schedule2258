@@ -11,7 +11,6 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
-import android.view.View;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -20,13 +19,12 @@ import android.widget.TextView;
 public class MainActivity extends Activity {
 
 private SharedPreferences prefs;
-private LinearLayout page;
 private ScrollView scroll;
 
 private final String[] widgetKeys = {
     "titleColor", "dayColor", "subjectColor",
-    "roomColor", "timeColor", "countdownColor", "nextColor",
-    "progressColor"
+    "roomColor", "timeColor", "countdownColor",
+    "nextColor", "progressColor"
 };
 
 private final String[] widgetLabels = {
@@ -36,14 +34,9 @@ private final String[] widgetLabels = {
 };
 
 private final int[] widgetDefaults = {
-    Color.WHITE,
-    Color.rgb(255,77,141),
-    Color.WHITE,
-    Color.rgb(70,145,255),
-    Color.rgb(68,190,125),
-    Color.LTGRAY,
-    Color.LTGRAY,
-    Color.rgb(80,180,255)
+    Color.WHITE, Color.rgb(255,77,141), Color.WHITE,
+    Color.rgb(70,145,255), Color.rgb(68,190,125),
+    Color.LTGRAY, Color.LTGRAY, Color.rgb(80,180,255)
 };
 
 private final String[] appKeys = {
@@ -59,14 +52,10 @@ private final String[] appLabels = {
 };
 
 private final int[] appDefaults = {
-    Color.rgb(10,10,10),
-    Color.rgb(22,22,25),
-    Color.WHITE,
-    Color.rgb(160,115,255),
-    Color.rgb(205,205,210),
-    Color.rgb(255,160,55),
-    Color.rgb(45,210,100),
-    Color.rgb(150,100,255)
+    Color.rgb(10,10,10), Color.rgb(22,22,25),
+    Color.WHITE, Color.rgb(160,115,255),
+    Color.rgb(205,205,210), Color.rgb(255,160,55),
+    Color.rgb(45,210,100), Color.rgb(150,100,255)
 };
 
 private final String[] days = {
@@ -116,7 +105,11 @@ private TextView text(String value, int size, int color, boolean bold) {
     view.setText(value);
     view.setTextSize(size);
     view.setTextColor(color);
-    if (bold) view.setTypeface(null, Typeface.BOLD);
+
+    if (bold) {
+        view.setTypeface(null, Typeface.BOLD);
+    }
+
     return view;
 }
 
@@ -127,8 +120,8 @@ private LinearLayout vertical() {
 }
 
 private void showScreen() {
-    page = vertical();
-    page.setPadding(18,18,18,18);
+    LinearLayout page = vertical();
+    page.setPadding(12,12,12,18);
     page.setBackgroundColor(appColor(0));
 
     scroll = new ScrollView(this);
@@ -138,56 +131,82 @@ private void showScreen() {
     TextView title = text(
         "РАСПИСАНИЕ НЕДЕЛИ " +
         (ScheduleData.isWeekB() ? "Б" : "А"),
-        25, appColor(2), true
+        24, appColor(2), true
     );
-    title.setPadding(4,12,4,22);
+
+    title.setPadding(4,12,4,20);
     page.addView(title);
 
-    LinearLayout content = new LinearLayout(this);
-    content.setOrientation(LinearLayout.HORIZONTAL);
+    // Две равные колонки расписания
 
-    LinearLayout scheduleColumn = vertical();
-    LinearLayout menuColumn = vertical();
+    LinearLayout columns = new LinearLayout(this);
+    columns.setOrientation(LinearLayout.HORIZONTAL);
 
-    content.addView(scheduleColumn,
-        new LinearLayout.LayoutParams(0,
-            LinearLayout.LayoutParams.WRAP_CONTENT, 1.5f));
+    LinearLayout left = vertical();
+    LinearLayout right = vertical();
 
-    LinearLayout.LayoutParams menuParams =
-        new LinearLayout.LayoutParams(0,
-            LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-    menuParams.leftMargin = 14;
-    content.addView(menuColumn, menuParams);
+    columns.addView(left,
+        new LinearLayout.LayoutParams(
+            0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
+        ));
 
-    for (int d = 0; d < days.length; d++) {
-        addDayCard(scheduleColumn, d);
+    LinearLayout.LayoutParams rightParams =
+        new LinearLayout.LayoutParams(
+            0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f
+        );
+
+    rightParams.leftMargin = 8;
+    columns.addView(right, rightParams);
+
+    // Понедельник — среда слева
+
+    for (int d = 0; d < 3; d++) {
+        addDayCard(left, d);
     }
 
-    addMenu(menuColumn);
+    // Четверг — суббота справа
 
-    page.addView(content);
+    for (int d = 3; d < 6; d++) {
+        addDayCard(right, d);
+    }
+
+    page.addView(columns);
+
+    // Все остальные функции под расписанием
+
+    TextView menuHeading = text(
+        "ДОПОЛНИТЕЛЬНО",
+        19, appColor(2), true
+    );
+
+    menuHeading.setPadding(4,18,4,12);
+    page.addView(menuHeading);
+
+    addMenu(page);
 
     setContentView(scroll);
 }
 
 private void addDayCard(LinearLayout parent, int day) {
     LinearLayout card = vertical();
-    card.setPadding(15,13,15,15);
-    card.setBackground(background(appColor(1), 28));
+    card.setPadding(10,12,10,13);
+    card.setBackground(background(appColor(1), 22));
 
-    LinearLayout.LayoutParams cardParams =
+    LinearLayout.LayoutParams params =
         new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         );
-    cardParams.bottomMargin = 13;
-    parent.addView(card, cardParams);
+
+    params.bottomMargin = 10;
+    parent.addView(card, params);
 
     TextView heading = text(
-        "▣  " + days[day],
-        19, appColor(3), true
+        days[day],
+        15, appColor(3), true
     );
-    heading.setPadding(0,0,0,10);
+
+    heading.setPadding(0,0,0,9);
     card.addView(heading);
 
     int count = 0;
@@ -196,62 +215,69 @@ private void addDayCard(LinearLayout parent, int day) {
         String subjectText =
             ScheduleData.getSubject(day, lesson);
 
-        if (subjectText == null || subjectText.isEmpty()) continue;
+        if (subjectText == null || subjectText.isEmpty()) {
+            continue;
+        }
 
         count++;
 
         TextView subject = text(
             (lesson + 1) + ". " + subjectText,
-            17, appColor(4), true
+            14, appColor(4), true
         );
+
         subject.setPadding(0,5,0,2);
         card.addView(subject);
 
-        LinearLayout details = new LinearLayout(this);
-        details.setOrientation(LinearLayout.HORIZONTAL);
-
         TextView time = text(
             "◷ " + times[day][lesson],
-            14, appColor(5), true
+            12, appColor(5), true
         );
+
+        time.setPadding(0,1,0,1);
+        card.addView(time);
 
         TextView room = text(
-            "  ▫ " + ScheduleData.getRoom(day, lesson),
-            14, appColor(6), true
+            "Кабинет: " + ScheduleData.getRoom(day, lesson),
+            12, appColor(6), true
         );
 
-        details.addView(time,
-            new LinearLayout.LayoutParams(0,
-                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        details.addView(room,
-            new LinearLayout.LayoutParams(0,
-                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-
-        card.addView(details);
+        room.setPadding(0,1,0,4);
+        card.addView(room);
     }
 
     if (count == 0) {
-        card.addView(text("Занятий нет", 15,
-            appColor(2), false));
+        card.addView(text(
+            "Занятий нет", 13, appColor(2), false
+        ));
     }
 }
 
-private void addMenu(LinearLayout menu) {
-    addMenuTile(menu, "▦", "Расписание",
+private void addMenu(LinearLayout parent) {
+    LinearLayout row1 = new LinearLayout(this);
+    row1.setOrientation(LinearLayout.HORIZONTAL);
+
+    LinearLayout row2 = new LinearLayout(this);
+    row2.setOrientation(LinearLayout.HORIZONTAL);
+
+    parent.addView(row1);
+    parent.addView(row2);
+
+    addMenuTile(row1, "▦", "Расписание",
         appColor(7), () -> scroll.smoothScrollTo(0,0));
 
-    addMenuTile(menu, "▥", "Статистика",
+    addMenuTile(row1, "▥", "Статистика",
         Color.rgb(255,70,130), this::showStatistics);
 
-    addMenuTile(menu, "⚙", "Настройки",
+    addMenuTile(row2, "⚙", "Настройки",
         Color.rgb(255,185,40), this::showSettings);
 
-    addMenuTile(menu, "ⓘ", "О приложении",
+    addMenuTile(row2, "ⓘ", "О приложении",
         Color.rgb(40,175,230), this::showAbout);
 }
 
 private void addMenuTile(
-    LinearLayout menu,
+    LinearLayout row,
     String icon,
     String label,
     int color,
@@ -259,23 +285,24 @@ private void addMenuTile(
 ) {
     LinearLayout tile = vertical();
     tile.setGravity(Gravity.CENTER);
-    tile.setPadding(8,24,8,24);
-    tile.setBackground(background(appColor(1), 28));
+    tile.setPadding(8,15,8,15);
+    tile.setBackground(background(appColor(1), 22));
 
     LinearLayout.LayoutParams params =
         new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, 145
+            0, 110, 1f
         );
-    params.bottomMargin = 13;
-    menu.addView(tile, params);
 
-    TextView iconView = text(icon, 43, color, true);
+    params.setMargins(4,4,4,8);
+    row.addView(tile, params);
+
+    TextView iconView = text(icon, 34, color, true);
     iconView.setGravity(Gravity.CENTER);
     tile.addView(iconView);
 
-    TextView labelView = text(label, 17, appColor(2), true);
+    TextView labelView = text(label, 15, appColor(2), true);
     labelView.setGravity(Gravity.CENTER);
-    labelView.setPadding(0,10,0,0);
+    labelView.setPadding(0,7,0,0);
     tile.addView(labelView);
 
     tile.setOnClickListener(v -> action.run());
@@ -293,6 +320,7 @@ private void showSettings() {
         "ОБЩИЕ НАСТРОЙКИ",
         23, appColor(2), true
     );
+
     heading.setPadding(0,10,0,18);
     settings.addView(heading);
 
@@ -357,21 +385,16 @@ private void showColorDialog(
     };
 
     int[] values = {
-        Color.WHITE,
-        Color.BLACK,
-        Color.RED,
-        Color.rgb(255,77,141),
-        Color.BLUE,
-        Color.CYAN,
-        Color.GREEN,
-        Color.YELLOW,
+        Color.WHITE, Color.BLACK, Color.RED,
+        Color.rgb(255,77,141), Color.BLUE,
+        Color.CYAN, Color.GREEN, Color.YELLOW,
         Color.rgb(255,170,55),
-        Color.rgb(180,110,255),
-        Color.GRAY,
+        Color.rgb(180,110,255), Color.GRAY,
         Color.rgb(35,35,39)
     };
 
     int selected = -1;
+
     for (int i = 0; i < values.length; i++) {
         if (values[i] == currentColor) {
             selected = i;
