@@ -38,50 +38,40 @@ private final int[] defaults = {
 
 private final String[][] schedule = {
     {"ПОНЕДЕЛЬНИК",
-     "4. История", "221",
-     "5. Математика", "308",
-     "6. Биология", "101"},
-
+     "4. История", "221", "5. Математика", "308", "6. Биология", "101"},
     {"ВТОРНИК",
-     "4. Литература", "305",
-     "5. Физика", "221",
-     "6. Химия", "307"},
-
+     "4. Литература", "305", "5. Физика", "221", "6. Химия", "307"},
     {"СРЕДА",
-     "4. Химия", "307",
-     "5. ОБиЗР", "101",
-     "6. Иностранный язык", "202"},
-
+     "4. Химия", "307", "5. ОБиЗР", "101", "6. Иностранный язык", "202"},
     {"ЧЕТВЕРГ",
-     "4. Математика", "301",
-     "5. Обществознание", "306"},
-
+     "4. Математика", "301", "5. Обществознание", "306"},
     {"ПЯТНИЦА",
-     "1. Информатика", "212",
-     "2. География", "104",
-     "3. Русский язык", "305"},
-
+     "1. Информатика", "212", "2. География", "104", "3. Русский язык", "305"},
     {"СУББОТА",
-     "1. Литература", "221",
-     "2. Физ-ра", "спортзал",
-     "3. История", "221",
-     "4. Физика", "101",
-     "5. Математика", "309"}
+     "1. Литература", "221", "2. Физ-ра", "спортзал",
+     "3. История", "221", "4. Физика", "101", "5. Математика", "309"}
+};
+
+private final String[][] times = {
+    {"08:00–09:20","09:35–10:55","11:10–12:30","13:40–15:00","15:15–16:35","16:50–18:10"},
+    {"08:00–09:20","09:35–10:55","11:10–12:30","13:40–15:00","15:15–16:35","16:50–18:10"},
+    {"08:00–09:30","09:45–11:15","11:30–13:00","13:15–14:45","15:00–16:30","16:40–18:10"},
+    {"08:00–09:30","09:45–11:15","11:30–13:00","13:15–14:45","15:00–16:30","16:40–18:10"},
+    {"08:00–09:30","09:45–11:15","11:30–13:00","13:15–14:45","15:00–16:30","16:40–18:10"},
+    {"08:00–09:20","09:30–10:50","11:00–12:20","12:30–13:50","14:00–15:20","15:30–16:50"}
 };
 
 @Override
 public void onCreate(Bundle state) {
     super.onCreate(state);
-
     prefs = getSharedPreferences("widget", MODE_PRIVATE);
-
     showScreen();
 }
 
 private void showScreen() {
     LinearLayout page = new LinearLayout(this);
     page.setOrientation(LinearLayout.VERTICAL);
-    page.setPadding(20, 20, 20, 20);
+    page.setPadding(20,20,20,20);
     page.setBackgroundColor(Color.rgb(18,18,18));
 
     ScrollView scroll = new ScrollView(this);
@@ -93,7 +83,7 @@ private void showScreen() {
     title.setTextSize(25);
     title.setTypeface(null, Typeface.BOLD);
     title.setGravity(Gravity.CENTER);
-    title.setPadding(0, 10, 0, 25);
+    title.setPadding(0,10,0,25);
     page.addView(title);
 
     addHeading(page, "НАСТРОЙКА ЦВЕТОВ");
@@ -104,7 +94,9 @@ private void showScreen() {
 
     addHeading(page, "РАСПИСАНИЕ НЕДЕЛИ");
 
-    for (String[] day : schedule) {
+    for (int d = 0; d < schedule.length; d++) {
+        String[] day = schedule[d];
+
         TextView dayView = new TextView(this);
         dayView.setText("\n" + day[0]);
         dayView.setTextColor(getColorFor(1));
@@ -113,12 +105,20 @@ private void showScreen() {
         page.addView(dayView);
 
         for (int i = 1; i < day.length; i += 2) {
+            int lessonNumber = (i - 1) / 2;
+
             TextView subject = new TextView(this);
             subject.setText(day[i]);
             subject.setTextColor(getColorFor(2));
             subject.setTextSize(17);
-            subject.setPadding(0, 8, 0, 0);
+            subject.setPadding(0,8,0,0);
             page.addView(subject);
+
+            TextView time = new TextView(this);
+            time.setText("Время: " + times[d][lessonNumber]);
+            time.setTextColor(getColorFor(4));
+            time.setTextSize(14);
+            page.addView(time);
 
             TextView room = new TextView(this);
             room.setText("Кабинет: " + day[i + 1]);
@@ -152,14 +152,10 @@ private void addColorButton(LinearLayout page, int index) {
     button.setText(labels[index] + " — выбрать цвет");
     button.setTextColor(Color.WHITE);
     button.setBackgroundTintList(
-        android.content.res.ColorStateList.valueOf(
-            getColorFor(index)
-        )
+        android.content.res.ColorStateList.valueOf(getColorFor(index))
     );
 
     button.setOnClickListener(v -> {
-        int current = getColorFor(index);
-
         android.app.AlertDialog.Builder builder =
             new android.app.AlertDialog.Builder(this);
 
@@ -178,16 +174,12 @@ private void addColorButton(LinearLayout page, int index) {
         };
 
         builder.setTitle(labels[index]);
-
-        builder.setSingleChoiceItems(colors, -1,
-            (dialog, which) -> {
-                prefs.edit().putInt(keys[index], values[which])
-                    .apply();
-
-                dialog.dismiss();
-                updateWidgets();
-                showScreen();
-            });
+        builder.setSingleChoiceItems(colors, -1, (dialog, which) -> {
+            prefs.edit().putInt(keys[index], values[which]).apply();
+            dialog.dismiss();
+            updateWidgets();
+            showScreen();
+        });
 
         builder.setNegativeButton("Отмена", null);
         builder.show();
@@ -201,9 +193,7 @@ private int getColorFor(int index) {
 }
 
 private void updateWidgets() {
-    AppWidgetManager manager =
-        AppWidgetManager.getInstance(this);
-
+    AppWidgetManager manager = AppWidgetManager.getInstance(this);
     int[] ids = manager.getAppWidgetIds(
         new ComponentName(this, ScheduleWidget.class)
     );
