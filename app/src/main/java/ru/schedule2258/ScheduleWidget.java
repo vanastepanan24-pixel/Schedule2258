@@ -267,7 +267,7 @@ private static void showProgress(
 
     Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     paint.setStyle(Paint.Style.STROKE);
-    paint.setStrokeWidth(13f);
+    paint.setStrokeWidth(21f);
     paint.setStrokeCap(Paint.Cap.ROUND);
 
     RectF rect = new RectF(12, 12, 164, 164);
