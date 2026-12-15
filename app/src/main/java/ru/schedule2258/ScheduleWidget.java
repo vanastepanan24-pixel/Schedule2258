@@ -10,7 +10,6 @@ import android.graphics.Color;
 import android.widget.RemoteViews;
 
 import java.util.Calendar;
-import java.util.Locale;
 
 public class ScheduleWidget extends AppWidgetProvider {
 
@@ -83,8 +82,12 @@ public class ScheduleWidget extends AppWidgetProvider {
         );
 
         Calendar now = Calendar.getInstance();
+
         int dow = now.get(Calendar.DAY_OF_WEEK);
         int day = dow == Calendar.SUNDAY ? 6 : dow - Calendar.MONDAY;
+
+        int minutes = now.get(Calendar.HOUR_OF_DAY) * 60
+                    + now.get(Calendar.MINUTE);
 
         v.setTextViewText(
             R.id.widgetDay,
@@ -105,96 +108,105 @@ public class ScheduleWidget extends AppWidgetProvider {
 
         v.setTextColor(R.id.widgetNext, accent);
 
-        if (day == 6) {
-            v.setTextViewText(R.id.widgetSubject, "Сегодня выходной");
-            v.setTextViewText(R.id.widgetDetails, "Отдыхай!");
-            v.setTextViewText(R.id.widgetNext, "Группа 2258");
-        } else {
-            int minutes =
-                now.get(Calendar.HOUR_OF_DAY) * 60 +
-                now.get(Calendar.MINUTE);
+        int current = -1;
 
-            int current = -1;
-            int next = -1;
-
+        if (day < 6) {
             for (int i = 0; i < 6; i++) {
+                if (WEEK[day][i] == null) continue;
+
                 int start = toMinutes(TIMES[day][i * 2]);
                 int end = toMinutes(TIMES[day][i * 2 + 1]);
 
                 if (minutes >= start && minutes < end) {
                     current = i;
-                }
-
-                if (minutes < start && next == -1) {
-                    next = i;
+                    break;
                 }
             }
+        }
 
-            if (current >= 0) {
-                Lesson lesson = WEEK[day][current];
+        int nextDay = -1;
+        int nextLesson = -1;
+        int bestDifference = Integer.MAX_VALUE;
 
-                v.setTextViewText(
-                    R.id.widgetSubject,
-                    lesson == null ? "Окно" : lesson.name
-                );
+        for (int offset = 0; offset < 7; offset++) {
+            int checkDay = (day + offset) % 7;
 
-                v.setTextViewText(
-                    R.id.widgetDetails,
-                    (current + 1) + "-я пара • " +
-                    TIMES[day][current * 2] + "–" +
-                    TIMES[day][current * 2 + 1] +
-                    (lesson == null ? "" : " • каб. " + lesson.room)
-                );
+            if (checkDay == 6) continue;
 
-                if (current < 5) {
-                    Lesson n = WEEK[day][current + 1];
+            for (int i = 0; i < 6; i++) {
+                if (WEEK[checkDay][i] == null) continue;
 
-                    v.setTextViewText(
-                        R.id.widgetNext,
-                        "Далее: " +
-                        (n == null ? "окно" : n.name)
-                    );
-                } else {
-                    v.setTextViewText(
-                        R.id.widgetNext,
-                        "Последняя пара на сегодня"
-                    );
+                int start = toMinutes(TIMES[checkDay][i * 2]);
+                int difference = offset * 1440 + start - minutes;
+
+                if (difference > 0 && difference < bestDifference) {
+                    bestDifference = difference;
+                    nextDay = checkDay;
+                    nextLesson = i;
                 }
+            }
+        }
 
-            } else if (next >= 0) {
-                Lesson lesson = WEEK[day][next];
+        if (current >= 0) {
+            Lesson lesson = WEEK[day][current];
 
-                v.setTextViewText(
-                    R.id.widgetSubject,
-                    lesson == null ? "До следующей пары" :
-                    "До пары: " + lesson.name
-                );
+            v.setTextViewText(
+                R.id.widgetSubject,
+                "Сейчас: " + lesson.name
+            );
 
-                v.setTextViewText(
-                    R.id.widgetDetails,
-                    (next + 1) + "-я пара начнётся в " +
-                    TIMES[day][next * 2] +
-                    (lesson == null ? "" : " • каб. " + lesson.room)
-                );
+            v.setTextViewText(
+                R.id.widgetDetails,
+                (current + 1) + "-я пара • " +
+                TIMES[day][current * 2] + "–" +
+                TIMES[day][current * 2 + 1] +
+                " • каб. " + lesson.room
+            );
 
-                v.setTextViewText(
-                    R.id.widgetNext,
-                    "Расписание группы 2258"
-                );
+        } else {
+            v.setTextViewText(
+                R.id.widgetSubject,
+                "Сейчас занятий нет"
+            );
 
+            v.setTextViewText(
+                R.id.widgetDetails,
+                "Ожидаем следующую пару"
+            );
+        }
+
+        if (nextLesson >= 0) {
+            Lesson next = WEEK[nextDay][nextLesson];
+
+            String dayText = nextDay == day
+                ? "сегодня"
+                : DAYS[nextDay].toLowerCase();
+
+            int hours = bestDifference / 60;
+            int mins = bestDifference % 60;
+
+            String countdown;
+
+            if (hours > 0) {
+                countdown = hours + " ч " + mins + " мин";
             } else {
-                v.setTextViewText(
-                    R.id.widgetSubject, "Занятия закончились"
-                );
-
-                v.setTextViewText(
-                    R.id.widgetDetails, "На сегодня пар больше нет."
-                );
-
-                v.setTextViewText(
-                    R.id.widgetNext, "До завтра!"
-                );
+                countdown = mins + " мин";
             }
+
+            v.setTextViewText(
+                R.id.widgetNext,
+                "Следующая: " + (nextLesson + 1) + "-я пара — " +
+                next.name + "\n" +
+                "Начало: " + TIMES[nextDay][nextLesson * 2] +
+                " (" + dayText + ")" +
+                "\nЧерез: " + countdown
+            );
+
+        } else {
+            v.setTextViewText(
+                R.id.widgetNext,
+                "Занятий больше нет"
+            );
         }
 
         Intent intent = new Intent(c, MainActivity.class);
@@ -212,7 +224,7 @@ public class ScheduleWidget extends AppWidgetProvider {
 
     private static int toMinutes(String time) {
         String[] p = time.split(":");
-        return Integer.parseInt(p[0]) * 60 +
-               Integer.parseInt(p[1]);
+        return Integer.parseInt(p[0]) * 60
+             + Integer.parseInt(p[1]);
     }
 }
