@@ -57,6 +57,8 @@ public void onCreate(Bundle state) {
     super.onCreate(state);
     prefs = getSharedPreferences("widget", MODE_PRIVATE);
 
+    NotificationReceiver.createChannel(this);
+
     ScheduleNotifications.schedule(this);
 
     showScreen();
