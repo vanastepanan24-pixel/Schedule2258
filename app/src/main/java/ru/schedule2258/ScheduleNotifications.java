@@ -4,6 +4,7 @@ import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Build;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -32,7 +33,6 @@ public class ScheduleNotifications {
         for (int offset = 0; offset < 14; offset++) {
 
             LocalDate date = today.plusDays(offset);
-
             int day = date.getDayOfWeek().getValue() - 1;
 
             if (day < 0 || day > 5) continue;
@@ -65,9 +65,7 @@ public class ScheduleNotifications {
                         ScheduleData.isWeekB(date) ? "Неделя Б" : "Неделя А";
 
                 Intent intent = new Intent(
-                        context,
-                        NotificationReceiver.class
-                );
+                        context, NotificationReceiver.class);
 
                 intent.putExtra("subject", subject);
                 intent.putExtra("time",
@@ -82,20 +80,27 @@ public class ScheduleNotifications {
                         + date.getDayOfYear() * 10
                         + lesson;
 
-                PendingIntent pendingIntent =
-                        PendingIntent.getBroadcast(
-                                context,
-                                requestCode,
-                                intent,
-                                PendingIntent.FLAG_UPDATE_CURRENT
-                                | PendingIntent.FLAG_IMMUTABLE
-                        );
-
-                alarm.setExactAndAllowWhileIdle(
-                        AlarmManager.RTC_WAKEUP,
-                        trigger,
-                        pendingIntent
+                PendingIntent pi = PendingIntent.getBroadcast(
+                        context,
+                        requestCode,
+                        intent,
+                        PendingIntent.FLAG_UPDATE_CURRENT
+                        | PendingIntent.FLAG_IMMUTABLE
                 );
+
+                try {
+                    if (Build.VERSION.SDK_INT >= 31
+                            && !alarm.canScheduleExactAlarms()) {
+                        alarm.setAndAllowWhileIdle(
+                                AlarmManager.RTC_WAKEUP, trigger, pi);
+                    } else {
+                        alarm.setExactAndAllowWhileIdle(
+                                AlarmManager.RTC_WAKEUP, trigger, pi);
+                    }
+                } catch (SecurityException e) {
+                    alarm.setAndAllowWhileIdle(
+                            AlarmManager.RTC_WAKEUP, trigger, pi);
+                }
             }
         }
     }
