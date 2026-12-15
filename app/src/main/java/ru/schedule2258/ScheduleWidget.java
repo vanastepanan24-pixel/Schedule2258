@@ -163,18 +163,30 @@ public class ScheduleWidget extends AppWidgetProvider {
         SharedPreferences prefs =
                 c.getSharedPreferences("widget", Context.MODE_PRIVATE);
 
-        int[] colors = {
-            Color.rgb(255,77,141), Color.rgb(70,145,255),
-            Color.rgb(68,190,125), Color.rgb(180,110,255),
-            Color.rgb(255,170,55), Color.WHITE
-        };
+        v.setTextColor(
+    R.id.widgetDay,
+    prefs.getInt("dayColor", Color.rgb(255,77,141))
+);
 
-        int accent = colors[Math.max(0, Math.min(5,
-                prefs.getInt("accent", 0)))];
+v.setTextColor(
+    R.id.widgetSubject,
+    prefs.getInt("subjectColor", Color.WHITE)
+);
 
-        v.setTextColor(R.id.widgetNext, accent);
-        v.setTextColor(R.id.widgetCountdown, accent);
+v.setTextColor(
+    R.id.widgetDetails,
+    prefs.getInt("timeColor", Color.rgb(68,190,125))
+);
 
+v.setTextColor(
+    R.id.widgetCountdown,
+    prefs.getInt("extraColor", Color.LTGRAY)
+);
+
+v.setTextColor(
+    R.id.widgetNext,
+    prefs.getInt("extraColor", Color.LTGRAY)
+);
         if (day == 6) {
             v.setTextViewText(R.id.widgetSubject, "Сегодня выходной");
             v.setTextViewText(R.id.widgetDetails, "Занятий нет");
