@@ -262,7 +262,7 @@ private static void showProgress(
 
     int color = prefs.getInt("progressColor", Color.rgb(80,180,255));
 
-    Bitmap bitmap = Bitmap.createBitmap(176, 176, Bitmap.Config.ARGB_8888);
+    Bitmap bitmap = Bitmap.createBitmap(200, 200, Bitmap.Config.ARGB_8888);
     Canvas canvas = new Canvas(bitmap);
 
     Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -270,7 +270,7 @@ private static void showProgress(
     paint.setStrokeWidth(21f);
     paint.setStrokeCap(Paint.Cap.ROUND);
 
-    RectF rect = new RectF(12, 12, 164, 164);
+    RectF rect = new RectF(22, 22, 178, 178);
 
     paint.setColor(Color.rgb(65,65,65));
     canvas.drawArc(rect, -90, 360, false, paint);
