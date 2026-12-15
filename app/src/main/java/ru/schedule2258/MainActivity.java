@@ -195,10 +195,9 @@ private void addDayCard(LinearLayout parent, int day) {
         days[day], 18, appColor(3), true
     );
 
+    heading.setGravity(Gravity.CENTER);
     heading.setPadding(0,0,0,12);
     card.addView(heading);
-
-    // Заголовки столбцов
 
     LinearLayout header = new LinearLayout(this);
     header.setOrientation(LinearLayout.HORIZONTAL);
@@ -230,29 +229,14 @@ private void addDayCard(LinearLayout parent, int day) {
 
         String roomText = ScheduleData.getRoom(day, lesson);
 
-        addColumn(
-            row,
-            (lesson + 1) + ". " + subjectText,
-            1.5f,
-            appColor(4),
-            14
-        );
+        addColumn(row, (lesson + 1) + ". " + subjectText,
+            1.5f, appColor(4), 14);
 
-        addColumn(
-            row,
-            times[day][lesson],
-            1.2f,
-            appColor(5),
-            13
-        );
+        addColumn(row, times[day][lesson],
+            1.2f, appColor(5), 13);
 
-        addColumn(
-            row,
-            roomText,
-            0.9f,
-            appColor(6),
-            13
-        );
+        addColumn(row, roomText,
+            0.9f, appColor(6), 13);
 
         card.addView(row);
     }
@@ -499,4 +483,4 @@ private void showAbout() {
         .show();
 }
 
-        }
+                }
