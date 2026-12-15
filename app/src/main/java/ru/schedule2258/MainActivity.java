@@ -1,8 +1,7 @@
 package ru.schedule2258;
 
-import android.app.Activity;
+import android.appwidget.AppWidgetManager;
 import android.app.AlertDialog;
-import android.app.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
