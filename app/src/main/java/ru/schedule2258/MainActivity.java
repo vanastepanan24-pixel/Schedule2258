@@ -38,20 +38,9 @@ public class MainActivity extends Activity {
         Color.LTGRAY
     };
 
-    private final String[][] schedule = {
-        {"ПОНЕДЕЛЬНИК",
-         "4. История", "221", "5. Математика", "308", "6. Биология", "101"},
-        {"ВТОРНИК",
-         "4. Литература", "305", "5. Физика", "221", "6. Химия", "307"},
-        {"СРЕДА",
-         "4. Химия", "307", "5. ОБиЗР", "101", "6. Иностранный язык", "202"},
-        {"ЧЕТВЕРГ",
-         "4. Математика", "301", "5. Обществознание", "306"},
-        {"ПЯТНИЦА",
-         "1. Информатика", "212", "2. География", "104", "3. Русский язык", "305"},
-        {"СУББОТА",
-         "1. Литература", "221", "2. Физ-ра", "спортзал",
-         "3. История", "221", "4. Физика", "101", "5. Математика", "309"}
+    private final String[] days = {
+        "ПОНЕДЕЛЬНИК", "ВТОРНИК", "СРЕДА",
+        "ЧЕТВЕРГ", "ПЯТНИЦА", "СУББОТА"
     };
 
     private final String[][] times = {
@@ -94,36 +83,40 @@ public class MainActivity extends Activity {
             addColorButton(page, i);
         }
 
-        addHeading(page, "РАСПИСАНИЕ НЕДЕЛИ");
+        addHeading(page, "РАСПИСАНИЕ НЕДЕЛИ " +
+                (ScheduleData.isWeekB() ? "Б" : "А"));
 
-        for (int d = 0; d < schedule.length; d++) {
-            String[] day = schedule[d];
-
+        for (int d = 0; d < days.length; d++) {
             TextView dayView = new TextView(this);
-            dayView.setText("\n" + day[0]);
+            dayView.setText("\n" + days[d]);
             dayView.setTextColor(getColorFor(1));
             dayView.setTextSize(21);
             dayView.setTypeface(null, Typeface.BOLD);
             page.addView(dayView);
 
-            for (int i = 1; i < day.length; i += 2) {
-                int lessonNumber = (i - 1) / 2;
+            for (int lesson = 0; lesson < 6; lesson++) {
+                String subjectText = ScheduleData.getSubject(d, lesson);
+
+                if (subjectText.isEmpty()) {
+                    continue;
+                }
 
                 TextView subject = new TextView(this);
-                subject.setText(day[i]);
+                subject.setText((lesson + 1) + ". " + subjectText);
                 subject.setTextColor(getColorFor(2));
                 subject.setTextSize(17);
                 subject.setPadding(0,8,0,0);
                 page.addView(subject);
 
                 TextView time = new TextView(this);
-                time.setText("Время: " + times[d][lessonNumber]);
+                time.setText("Время: " + times[d][lesson]);
                 time.setTextColor(getColorFor(4));
                 time.setTextSize(14);
                 page.addView(time);
 
                 TextView room = new TextView(this);
-                room.setText("Кабинет: " + day[i + 1]);
+                room.setText("Кабинет: " +
+                        ScheduleData.getRoom(d, lesson));
                 room.setTextColor(getColorFor(3));
                 room.setTextSize(15);
                 page.addView(room);
