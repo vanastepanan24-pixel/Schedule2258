@@ -485,4 +485,12 @@ private void showAbout() {
         .show();
 }
 
+@Override
+public void onBackPressed() {
+    if (settingsOpen) {
+        showScreen();
+    } else {
+        super.onBackPressed();
+    }
+}    
                 }
