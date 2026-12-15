@@ -12,7 +12,23 @@ import android.os.Build;
 public class NotificationReceiver extends BroadcastReceiver {
 
     public static final String CHANNEL_ID = "schedule_lessons";
+public static void createChannel(Context context) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        NotificationManager manager =
+                (NotificationManager) context.getSystemService(
+                        Context.NOTIFICATION_SERVICE);
 
+        NotificationChannel channel = new NotificationChannel(
+                CHANNEL_ID,
+                "Напоминания о парах",
+                NotificationManager.IMPORTANCE_HIGH
+        );
+
+        channel.setDescription("Напоминания за 5 минут до занятий");
+        channel.enableVibration(true);
+        manager.createNotificationChannel(channel);
+    }
+}
     @Override
     public void onReceive(Context context, Intent intent) {
 
