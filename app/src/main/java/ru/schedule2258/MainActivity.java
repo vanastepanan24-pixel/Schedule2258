@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.widget.Button;
@@ -14,122 +15,202 @@ import android.widget.TextView;
 
 public class MainActivity extends Activity {
 
-    private final int[] accents = {
-        Color.rgb(255,77,141),
-        Color.rgb(70,145,255),
-        Color.rgb(68,190,125),
-        Color.rgb(180,110,255),
-        Color.rgb(255,170,55),
-        Color.WHITE
-    };
+private SharedPreferences prefs;
 
-    private final String[] names = {
-        "Розовый", "Синий", "Зелёный",
-        "Фиолетовый", "Оранжевый", "Белый"
-    };
+private final String[] keys = {
+    "titleColor", "dayColor", "subjectColor",
+    "roomColor", "timeColor", "extraColor"
+};
 
-    @Override
-    public void onCreate(Bundle state) {
-        super.onCreate(state);
+private final String[] labels = {
+    "Заголовок", "Названия дней", "Предметы",
+    "Кабинеты", "Время пар", "Дополнительный текст"
+};
 
-        SharedPreferences prefs =
-            getSharedPreferences("widget", MODE_PRIVATE);
+private final int[] defaults = {
+    Color.WHITE,
+    Color.rgb(255,77,141),
+    Color.WHITE,
+    Color.rgb(70,145,255),
+    Color.rgb(68,190,125),
+    Color.LTGRAY
+};
 
-        int selected = prefs.getInt("accent", 0);
+private final String[][] schedule = {
+    {"ПОНЕДЕЛЬНИК",
+     "4. История", "221",
+     "5. Математика", "308",
+     "6. Биология", "101"},
 
-        LinearLayout page = new LinearLayout(this);
-        page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(24, 24, 24, 24);
-        page.setBackgroundColor(Color.rgb(18,18,18));
+    {"ВТОРНИК",
+     "4. Литература", "305",
+     "5. Физика", "221",
+     "6. Химия", "307"},
 
-        ScrollView scroll = new ScrollView(this);
-        scroll.addView(page);
+    {"СРЕДА",
+     "4. Химия", "307",
+     "5. ОБиЗР", "101",
+     "6. Иностранный язык", "202"},
 
-        TextView title = new TextView(this);
-        title.setText("РАСПИСАНИЕ ГРУППЫ 2258");
-        title.setTextColor(Color.WHITE);
-        title.setTextSize(25);
-        title.setGravity(Gravity.CENTER);
-        page.addView(title);
+    {"ЧЕТВЕРГ",
+     "4. Математика", "301",
+     "5. Обществознание", "306"},
 
-        TextView hint = new TextView(this);
-        hint.setText("\nЦвет виджета:");
-        hint.setTextColor(Color.LTGRAY);
-        hint.setTextSize(17);
-        page.addView(hint);
+    {"ПЯТНИЦА",
+     "1. Информатика", "212",
+     "2. География", "104",
+     "3. Русский язык", "305"},
 
-        for (int i = 0; i < accents.length; i++) {
-            final int index = i;
-            Button b = new Button(this);
-            b.setText(names[i] + (i == selected ? " ✓" : ""));
-            b.setTextColor(Color.WHITE);
-            b.setBackgroundTintList(
-                android.content.res.ColorStateList.valueOf(accents[i])
-            );
+    {"СУББОТА",
+     "1. Литература", "221",
+     "2. Физ-ра", "спортзал",
+     "3. История", "221",
+     "4. Физика", "101",
+     "5. Математика", "309"}
+};
 
-            b.setOnClickListener(v -> {
-                prefs.edit().putInt("accent", index).apply();
+@Override
+public void onCreate(Bundle state) {
+    super.onCreate(state);
+
+    prefs = getSharedPreferences("widget", MODE_PRIVATE);
+
+    showScreen();
+}
+
+private void showScreen() {
+    LinearLayout page = new LinearLayout(this);
+    page.setOrientation(LinearLayout.VERTICAL);
+    page.setPadding(20, 20, 20, 20);
+    page.setBackgroundColor(Color.rgb(18,18,18));
+
+    ScrollView scroll = new ScrollView(this);
+    scroll.addView(page);
+
+    TextView title = new TextView(this);
+    title.setText("РАСПИСАНИЕ ГРУППЫ 2258");
+    title.setTextColor(getColorFor(0));
+    title.setTextSize(25);
+    title.setTypeface(null, Typeface.BOLD);
+    title.setGravity(Gravity.CENTER);
+    title.setPadding(0, 10, 0, 25);
+    page.addView(title);
+
+    addHeading(page, "НАСТРОЙКА ЦВЕТОВ");
+
+    for (int i = 0; i < keys.length; i++) {
+        addColorButton(page, i);
+    }
+
+    addHeading(page, "РАСПИСАНИЕ НЕДЕЛИ");
+
+    for (String[] day : schedule) {
+        TextView dayView = new TextView(this);
+        dayView.setText("\n" + day[0]);
+        dayView.setTextColor(getColorFor(1));
+        dayView.setTextSize(21);
+        dayView.setTypeface(null, Typeface.BOLD);
+        page.addView(dayView);
+
+        for (int i = 1; i < day.length; i += 2) {
+            TextView subject = new TextView(this);
+            subject.setText(day[i]);
+            subject.setTextColor(getColorFor(2));
+            subject.setTextSize(17);
+            subject.setPadding(0, 8, 0, 0);
+            page.addView(subject);
+
+            TextView room = new TextView(this);
+            room.setText("Кабинет: " + day[i + 1]);
+            room.setTextColor(getColorFor(3));
+            room.setTextSize(15);
+            page.addView(room);
+        }
+    }
+
+    TextView weekend = new TextView(this);
+    weekend.setText("\nВОСКРЕСЕНЬЕ — ВЫХОДНОЙ");
+    weekend.setTextColor(getColorFor(1));
+    weekend.setTextSize(20);
+    weekend.setTypeface(null, Typeface.BOLD);
+    page.addView(weekend);
+
+    setContentView(scroll);
+}
+
+private void addHeading(LinearLayout page, String text) {
+    TextView heading = new TextView(this);
+    heading.setText("\n" + text);
+    heading.setTextColor(Color.WHITE);
+    heading.setTextSize(19);
+    heading.setTypeface(null, Typeface.BOLD);
+    page.addView(heading);
+}
+
+private void addColorButton(LinearLayout page, int index) {
+    Button button = new Button(this);
+    button.setText(labels[index] + " — выбрать цвет");
+    button.setTextColor(Color.WHITE);
+    button.setBackgroundTintList(
+        android.content.res.ColorStateList.valueOf(
+            getColorFor(index)
+        )
+    );
+
+    button.setOnClickListener(v -> {
+        int current = getColorFor(index);
+
+        android.app.AlertDialog.Builder builder =
+            new android.app.AlertDialog.Builder(this);
+
+        String[] colors = {
+            "Белый", "Чёрный", "Красный", "Розовый",
+            "Синий", "Голубой", "Зелёный", "Жёлтый",
+            "Оранжевый", "Фиолетовый", "Серый"
+        };
+
+        int[] values = {
+            Color.WHITE, Color.BLACK, Color.RED,
+            Color.rgb(255,77,141), Color.BLUE,
+            Color.CYAN, Color.GREEN, Color.YELLOW,
+            Color.rgb(255,170,55),
+            Color.rgb(180,110,255), Color.GRAY
+        };
+
+        builder.setTitle(labels[index]);
+
+        builder.setSingleChoiceItems(colors, -1,
+            (dialog, which) -> {
+                prefs.edit().putInt(keys[index], values[which])
+                    .apply();
+
+                dialog.dismiss();
                 updateWidgets();
-                recreate();
+                showScreen();
             });
 
-            page.addView(b);
-        }
+        builder.setNegativeButton("Отмена", null);
+        builder.show();
+    });
 
-        TextView schedule = new TextView(this);
-        schedule.setTextColor(Color.WHITE);
-        schedule.setTextSize(17);
-        schedule.setPadding(0, 24, 0, 24);
+    page.addView(button);
+}
 
-        schedule.setText(
-            "\nПОНЕДЕЛЬНИК\n" +
-            "4. История — каб. 221\n" +
-            "5. Математика — каб. 308\n" +
-            "6. Биология — каб. 101\n\n" +
+private int getColorFor(int index) {
+    return prefs.getInt(keys[index], defaults[index]);
+}
 
-            "ВТОРНИК\n" +
-            "4. Литература — каб. 305\n" +
-            "5. Физика — каб. 221\n" +
-            "6. Химия — каб. 307\n\n" +
+private void updateWidgets() {
+    AppWidgetManager manager =
+        AppWidgetManager.getInstance(this);
 
-            "СРЕДА\n" +
-            "4. Химия — каб. 307\n" +
-            "5. ОБиЗР — каб. 101\n" +
-            "6. Иностранный язык — каб. 202\n\n" +
+    int[] ids = manager.getAppWidgetIds(
+        new ComponentName(this, ScheduleWidget.class)
+    );
 
-            "ЧЕТВЕРГ\n" +
-            "4. Математика — каб. 301\n" +
-            "5. Обществознание — каб. 306\n\n" +
-
-            "ПЯТНИЦА\n" +
-            "1. Информатика — каб. 212\n" +
-            "2. География — каб. 104\n" +
-            "3. Русский язык — каб. 305\n\n" +
-
-            "СУББОТА\n" +
-            "1. Литература — каб. 221\n" +
-            "2. Физ-ра — спортзал\n" +
-            "3. История — каб. 221\n" +
-            "4. Физика — каб. 101\n" +
-            "5. Математика — каб. 309\n\n" +
-
-            "ВОСКРЕСЕНЬЕ — ВЫХОДНОЙ"
-        );
-
-        page.addView(schedule);
-        setContentView(scroll);
+    for (int id : ids) {
+        ScheduleWidget.updateOne(this, manager, id);
     }
+}
 
-    private void updateWidgets() {
-        AppWidgetManager manager =
-            AppWidgetManager.getInstance(this);
-
-        int[] ids = manager.getAppWidgetIds(
-            new ComponentName(this, ScheduleWidget.class)
-        );
-
-        for (int id : ids) {
-            ScheduleWidget.updateOne(this, manager, id);
-        }
-    }
 }
