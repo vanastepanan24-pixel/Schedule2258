@@ -46,12 +46,11 @@ public class NotificationReceiver extends BroadcastReceiver {
 
         String title = "🔔 Через 5 минут начнётся пара";
 
-        String details = subject
-                + "\n"
-                + "◷ " + time
+        String details = title
+                + "\n\n" + subject
+                + "\n◷ " + time
                 + "   ·   Кабинет " + room
-                + "\n"
-                + week
+                + "\n\n" + week
                 + "   ·   " + lesson + "-я пара";
 
         Notification.Builder builder;
@@ -65,15 +64,17 @@ public class NotificationReceiver extends BroadcastReceiver {
         builder.setSmallIcon(android.R.drawable.ic_popup_reminder)
                 .setContentTitle("Расписание 2258")
                 .setContentText(title + " — " + subject)
-                .setStyle(new Notification.BigTextStyle()
-                        .bigText(title + "\n\n" + details))
+                .setStyle(new Notification.BigTextStyle().bigText(details))
                 .setColor(Color.rgb(180, 180, 180))
                 .setAutoCancel(true)
                 .setPriority(Notification.PRIORITY_HIGH);
 
         manager.notify(
-                (int) System.currentTimeMillis(),
+                (int) (System.currentTimeMillis() / 1000),
                 builder.build()
         );
+
+        // Планируем следующие дни после отправки уведомления.
+        ScheduleNotifications.schedule(context);
     }
 }
