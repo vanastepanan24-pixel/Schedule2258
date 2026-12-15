@@ -52,12 +52,15 @@ public class MainActivity extends Activity {
         {"08:00–09:20","09:30–10:50","11:00–12:20","12:30–13:50","14:00–15:20","15:30–16:50"}
     };
 
-    @Override
-    public void onCreate(Bundle state) {
-        super.onCreate(state);
-        prefs = getSharedPreferences("widget", MODE_PRIVATE);
-        showScreen();
-    }
+@Override
+public void onCreate(Bundle state) {
+    super.onCreate(state);
+    prefs = getSharedPreferences("widget", MODE_PRIVATE);
+
+    ScheduleNotifications.schedule(this);
+
+    showScreen();
+}
 
     private void showScreen() {
         LinearLayout page = new LinearLayout(this);
