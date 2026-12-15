@@ -1,100 +1,107 @@
-<?xml version="1.0" encoding="utf-8"?><LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-android:id="@+id/widgetRoot"
-android:layout_width="match_parent"
-android:layout_height="match_parent"
-android:orientation="vertical"
-android:padding="10dp"
-android:background="@drawable/widget_background">
-
-<TextView
-    android:id="@+id/widgetDay"
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widgetRoot"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:text="ГРУППА 2258"
-    android:textColor="#FFFFFF"
-    android:textSize="13sp"
-    android:textStyle="bold"
-    android:maxLines="1"/>
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="10dp"
+    android:background="@drawable/widget_background">
 
-<TextView
-    android:id="@+id/widgetSubject"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_marginTop="4dp"
-    android:text="Загрузка..."
-    android:textColor="#FFFFFF"
-    android:textSize="21sp"
-    android:textStyle="bold"
-    android:maxLines="1"
-    android:ellipsize="end"/>
+    <TextView
+        android:id="@+id/widgetDay"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="ГРУППА 2258"
+        android:textColor="#FFFFFF"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:maxLines="1"/>
 
-<TextView
-    android:id="@+id/widgetTime"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_marginTop="2dp"
-    android:textColor="#CCCCCC"
-    android:textSize="14sp"
-    android:maxLines="1"/>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:layout_marginTop="6dp">
 
-<TextView
-    android:id="@+id/widgetRoom"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_marginTop="1dp"
-    android:textColor="#CCCCCC"
-    android:textSize="14sp"
-    android:maxLines="1"/>
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
 
-<LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="0dp"
-    android:layout_weight="1"
-    android:orientation="horizontal"
-    android:gravity="center_vertical">
+            <TextView
+                android:id="@+id/widgetSubject"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Загрузка..."
+                android:textColor="#FFFFFF"
+                android:textSize="21sp"
+                android:textStyle="bold"
+                android:maxLines="2"
+                android:ellipsize="end"/>
+
+            <TextView
+                android:id="@+id/widgetTime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:textColor="#CCCCCC"
+                android:textSize="14sp"
+                android:maxLines="2"/>
+
+            <TextView
+                android:id="@+id/widgetRoom"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="#CCCCCC"
+                android:textSize="14sp"
+                android:maxLines="1"/>
+        </LinearLayout>
+
+        <FrameLayout
+            android:id="@+id/widgetProgressContainer"
+            android:layout_width="140dp"
+            android:layout_height="140dp"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/widgetProgress"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="fitCenter"/>
+
+            <TextView
+                android:id="@+id/widgetProgressText"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp"
+                android:textStyle="bold"/>
+        </FrameLayout>
+    </LinearLayout>
 
     <TextView
         android:id="@+id/widgetCountdown"
-        android:layout_width="0dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
+        android:layout_marginTop="8dp"
         android:textColor="#FFFFFF"
         android:textSize="15sp"
         android:textStyle="bold"
         android:maxLines="2"/>
 
-    <FrameLayout
-        android:id="@+id/widgetProgressContainer"
-        android:layout_width="150dp"
-android:layout_height="150dp"
-        android:visibility="gone">
-
-        <ImageView
-            android:id="@+id/widgetProgress"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:scaleType="fitCenter"/>
-
-        <TextView
-            android:id="@+id/widgetProgressText"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:textColor="#FFFFFF"
-            android:textSize="13sp"
-            android:textStyle="bold"/>
-    </FrameLayout>
-</LinearLayout>
-
-<TextView
-    android:id="@+id/widgetNext"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:layout_marginTop="4dp"
-    android:textColor="#FF4D8D"
-    android:textSize="14sp"
-    android:textStyle="bold"
-    android:maxLines="2"
-    android:ellipsize="end"/>
+    <TextView
+        android:id="@+id/widgetNext"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:textColor="#FF4D8D"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:maxLines="2"
+        android:ellipsize="end"/>
 
 </LinearLayout>
