@@ -21,6 +21,7 @@ public class MainActivity extends Activity {
 
 private SharedPreferences prefs;
 private ScrollView scroll;
+    private boolean settingsOpen = false;
 
 private final String[] widgetKeys = {
     "titleColor", "dayColor", "subjectColor",
@@ -121,6 +122,7 @@ private LinearLayout vertical() {
 }
 
 private void showScreen() {
+    settingsOpen = false;
     LinearLayout page = vertical();
     page.setPadding(12,12,12,18);
     page.setBackgroundColor(appColor(0));
