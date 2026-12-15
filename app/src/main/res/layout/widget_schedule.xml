@@ -12,7 +12,7 @@ android:background="@drawable/widget_background">
     android:layout_height="wrap_content"
     android:text="ГРУППА 2258"
     android:textColor="#FFFFFF"
-    android:textSize="11sp"
+    android:textSize="13sp"
     android:textStyle="bold"
     android:maxLines="1"/>
 
@@ -23,7 +23,7 @@ android:background="@drawable/widget_background">
     android:layout_marginTop="4dp"
     android:text="Загрузка..."
     android:textColor="#FFFFFF"
-    android:textSize="18sp"
+    android:textSize="21sp"
     android:textStyle="bold"
     android:maxLines="1"
     android:ellipsize="end"/>
@@ -34,7 +34,7 @@ android:background="@drawable/widget_background">
     android:layout_height="wrap_content"
     android:layout_marginTop="2dp"
     android:textColor="#CCCCCC"
-    android:textSize="12sp"
+    android:textSize="14sp"
     android:maxLines="1"/>
 
 <TextView
@@ -43,7 +43,7 @@ android:background="@drawable/widget_background">
     android:layout_height="wrap_content"
     android:layout_marginTop="1dp"
     android:textColor="#CCCCCC"
-    android:textSize="12sp"
+    android:textSize="14sp"
     android:maxLines="1"/>
 
 <LinearLayout
@@ -59,14 +59,14 @@ android:background="@drawable/widget_background">
         android:layout_height="wrap_content"
         android:layout_weight="1"
         android:textColor="#FFFFFF"
-        android:textSize="13sp"
+        android:textSize="15sp"
         android:textStyle="bold"
         android:maxLines="2"/>
 
     <FrameLayout
         android:id="@+id/widgetProgressContainer"
-        android:layout_width="66dp"
-        android:layout_height="66dp"
+        android:layout_width="78dp"
+        android:layout_height="78dp"
         android:visibility="gone">
 
         <ImageView
@@ -81,7 +81,7 @@ android:background="@drawable/widget_background">
             android:layout_height="match_parent"
             android:gravity="center"
             android:textColor="#FFFFFF"
-            android:textSize="11sp"
+            android:textSize="13sp"
             android:textStyle="bold"/>
     </FrameLayout>
 </LinearLayout>
@@ -92,7 +92,7 @@ android:background="@drawable/widget_background">
     android:layout_height="wrap_content"
     android:layout_marginTop="4dp"
     android:textColor="#FF4D8D"
-    android:textSize="12sp"
+    android:textSize="14sp"
     android:textStyle="bold"
     android:maxLines="2"
     android:ellipsize="end"/>
