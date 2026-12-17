@@ -63,7 +63,7 @@ android:background="@drawable/widget_background">
 
     <FrameLayout
         android:id="@+id/widgetProgressContainer"
-        aandroid:layout_width="190dp"
+        android:layout_width="190dp"
         android:layout_height="190dp"
         android:visibility="gone">
 
@@ -82,7 +82,7 @@ android:background="@drawable/widget_background">
             android:textSize="20sp"
             android:textStyle="bold"/>
     </FrameLayout>
-
+</LinearLayout>
 <TextView
     android:id="@+id/widgetCountdown"
     android:layout_width="match_parent"
