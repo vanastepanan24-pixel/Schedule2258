@@ -450,7 +450,7 @@ public class ScheduleWidget extends AppWidgetProvider {
         }
 
         float progress =
-        (float) remaining / (end - start);
+                (float) remaining / (end - start);
 
         progress = Math.max(0f, Math.min(1f, progress));
 
@@ -469,17 +469,25 @@ public class ScheduleWidget extends AppWidgetProvider {
 
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(21f);
-        paint.setStrokeCap(Paint.Cap.BUTT);
+
+        // Закруглённые концы дуги
+        paint.setStrokeCap(Paint.Cap.ROUND);
 
         RectF rect = new RectF(22, 22, 178, 178);
 
+        // Фоновое кольцо
         paint.setColor(Color.rgb(65,65,65));
         canvas.drawArc(rect, -90, 360, false, paint);
 
+        // Синяя дуга против часовой стрелки
         paint.setColor(color);
         canvas.drawArc(
-    rect, -90, -360 * progress, false, paint
-);
+                rect,
+                -90,
+                -360f * progress,
+                false,
+                paint
+        );
 
         v.setImageViewBitmap(
                 R.id.widgetProgress,
