@@ -4,6 +4,7 @@ import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -12,6 +13,7 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.os.Build;
 import android.widget.RemoteViews;
 
 import java.time.LocalDate;
@@ -25,6 +27,8 @@ public class ScheduleWidget extends AppWidgetProvider {
 
     private static final String ACTION_TICK =
             "ru.schedule2258.WIDGET_TICK";
+
+    private static final long UPDATE_INTERVAL = 15000L;
 
     private static final String[][] TIMES = {
         {"08:00","09:20","09:35","10:55","11:10","12:30","13:40","15:00","15:15","16:35","16:50","18:10"},
@@ -67,9 +71,7 @@ public class ScheduleWidget extends AppWidgetProvider {
                     AppWidgetManager.getInstance(c);
 
             int[] ids = manager.getAppWidgetIds(
-                    new android.content.ComponentName(
-                            c, ScheduleWidget.class
-                    )
+                    new ComponentName(c, ScheduleWidget.class)
             );
 
             for (int id : ids) {
@@ -91,12 +93,23 @@ public class ScheduleWidget extends AppWidgetProvider {
                 PendingIntent.FLAG_IMMUTABLE
         );
 
-        alarm.setRepeating(
-                AlarmManager.RTC,
-                System.currentTimeMillis() + 60000,
-                60000,
-                pi
-        );
+        alarm.cancel(pi);
+
+        long first = System.currentTimeMillis() + UPDATE_INTERVAL;
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            alarm.setExactAndAllowWhileIdle(
+                    AlarmManager.RTC_WAKEUP,
+                    first,
+                    pi
+            );
+        } else {
+            alarm.setExact(
+                    AlarmManager.RTC_WAKEUP,
+                    first,
+                    pi
+            );
+        }
     }
 
     private static void cancelUpdates(Context c) {
@@ -189,8 +202,7 @@ public class ScheduleWidget extends AppWidgetProvider {
         int current = -1;
         int next = -1;
 
-        LocalDateTime currentTime =
-                now.withSecond(0).withNano(0);
+        LocalDateTime currentTime = now;
 
         if (day != 6) {
             for (int i = 0; i < 6; i++) {
@@ -237,11 +249,21 @@ public class ScheduleWidget extends AppWidgetProvider {
             int start = toMinutes(TIMES[day][current * 2]);
             int end = toMinutes(TIMES[day][current * 2 + 1]);
 
-            int nowMinutes =
-                    currentTime.getHour() * 60 +
-                    currentTime.getMinute();
+            LocalDateTime endTime = today.atTime(
+                    end / 60,
+                    end % 60
+            );
 
-            int remaining = Math.max(0, end - nowMinutes);
+            long remainingSeconds = Math.max(
+                    0,
+                    Duration.between(now, endTime).getSeconds()
+            );
+
+            int remainingMinutes =
+                    (int) (remainingSeconds / 60);
+
+            int nowMinutes =
+                    now.getHour() * 60 + now.getMinute();
 
             v.setTextViewText(
                     R.id.widgetSubject,
@@ -262,7 +284,8 @@ public class ScheduleWidget extends AppWidgetProvider {
 
             v.setTextViewText(
                     R.id.widgetCountdown,
-                    "До конца пары: " + formatTime(remaining)
+                    "До конца пары: " +
+                    formatTimeSeconds(remainingSeconds)
             );
 
             int nextLesson = -1;
@@ -292,7 +315,7 @@ public class ScheduleWidget extends AppWidgetProvider {
             }
 
             showProgress(
-                    c, v, remaining,
+                    c, v, remainingSeconds,
                     start, end, nowMinutes, prefs
             );
 
@@ -364,7 +387,7 @@ public class ScheduleWidget extends AppWidgetProvider {
                         );
 
                 long remaining =
-                        Math.max(0, Duration.between(currentTime, start).toMinutes());
+                        Math.max(0, Duration.between(now, start).getSeconds());
 
                 long daysBetween =
                         ChronoUnit.DAYS.between(today, futureDate);
@@ -397,10 +420,7 @@ public class ScheduleWidget extends AppWidgetProvider {
                 v.setTextViewText(
                         R.id.widgetCountdown,
                         "До начала: " +
-                        formatTime((int) Math.min(
-                                remaining,
-                                Integer.MAX_VALUE
-                        ))
+                        formatTimeSeconds(remaining)
                 );
 
                 v.setTextViewText(
@@ -438,7 +458,7 @@ public class ScheduleWidget extends AppWidgetProvider {
     private static void showProgress(
             Context c,
             RemoteViews v,
-            int remaining,
+            long remainingSeconds,
             int start,
             int end,
             int now,
@@ -449,8 +469,10 @@ public class ScheduleWidget extends AppWidgetProvider {
             return;
         }
 
+        float totalSeconds = (end - start) * 60f;
+
         float progress =
-                (float) remaining / (end - start);
+                remainingSeconds / totalSeconds;
 
         progress = Math.max(0f, Math.min(1f, progress));
 
@@ -469,17 +491,13 @@ public class ScheduleWidget extends AppWidgetProvider {
 
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(21f);
-
-        // Закруглённые концы дуги
         paint.setStrokeCap(Paint.Cap.ROUND);
 
         RectF rect = new RectF(22, 22, 178, 178);
 
-        // Фоновое кольцо
         paint.setColor(Color.rgb(65,65,65));
         canvas.drawArc(rect, -90, 360, false, paint);
 
-        // Синяя дуга против часовой стрелки
         paint.setColor(color);
         canvas.drawArc(
                 rect,
@@ -496,7 +514,7 @@ public class ScheduleWidget extends AppWidgetProvider {
 
         v.setTextViewText(
                 R.id.widgetProgressText,
-                formatClock(remaining)
+                formatClock(remainingSeconds)
         );
 
         v.setViewVisibility(
@@ -512,31 +530,43 @@ public class ScheduleWidget extends AppWidgetProvider {
                 Integer.parseInt(p[1]);
     }
 
-    private static String formatTime(int minutes) {
-        int h = minutes / 60;
-        int m = minutes % 60;
+    private static String formatTimeSeconds(long seconds) {
+        long h = seconds / 3600;
+        long m = (seconds % 3600) / 60;
+        long s = seconds % 60;
 
         if (h > 0) {
             return String.format(
                     Locale.getDefault(),
-                    "%d ч %d мин",
-                    h, m
+                    "%d ч %d мин %02d сек",
+                    h, m, s
+            );
+        }
+
+        if (m > 0) {
+            return String.format(
+                    Locale.getDefault(),
+                    "%d мин %02d сек",
+                    m, s
             );
         }
 
         return String.format(
                 Locale.getDefault(),
-                "%d мин",
-                m
+                "%d сек",
+                s
         );
     }
 
-    private static String formatClock(int minutes) {
+    private static String formatClock(long seconds) {
+        long h = seconds / 3600;
+        long m = (seconds % 3600) / 60;
+        long s = seconds % 60;
+
         return String.format(
                 Locale.getDefault(),
-                "%02d:%02d",
-                minutes / 60,
-                minutes % 60
+                "%02d:%02d:%02d",
+                h, m, s
         );
     }
 }
