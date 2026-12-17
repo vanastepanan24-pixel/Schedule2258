@@ -471,7 +471,7 @@ public class ScheduleWidget extends AppWidgetProvider {
         paint.setStrokeWidth(21f);
         paint.setStrokeCap(Paint.Cap.BUTT);
 
-        RectF rect = new RectF(22, 22, 178, 178);
+        RectF rect = new RectF(30, 30, 170, 170);
 
         paint.setColor(Color.rgb(65,65,65));
         canvas.drawArc(rect, -90, 360, false, paint);
