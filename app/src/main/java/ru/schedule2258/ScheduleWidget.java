@@ -469,7 +469,7 @@ public class ScheduleWidget extends AppWidgetProvider {
 
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(21f);
-        paint.setStrokeCap(Paint.Cap.ROUND);
+        paint.setStrokeCap(Paint.Cap.BUTT);
 
         RectF rect = new RectF(22, 22, 178, 178);
 
