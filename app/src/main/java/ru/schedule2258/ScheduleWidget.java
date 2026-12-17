@@ -450,7 +450,7 @@ public class ScheduleWidget extends AppWidgetProvider {
         }
 
         float progress =
-                (float) (now - start) / (end - start);
+        (float) remaining / (end - start);
 
         progress = Math.max(0f, Math.min(1f, progress));
 
