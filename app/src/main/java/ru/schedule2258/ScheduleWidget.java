@@ -478,8 +478,8 @@ public class ScheduleWidget extends AppWidgetProvider {
 
         paint.setColor(color);
         canvas.drawArc(
-                rect, -90, 360 * progress, false, paint
-        );
+    rect, -90, -360 * progress, false, paint
+);
 
         v.setImageViewBitmap(
                 R.id.widgetProgress,
